@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miracle - Focus Mode</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#001a4d;color:white;min-height:100vh;padding:20px}
+.header{text-align:center;padding:14px;background:#000d26;border-radius:15px;border:2px solid #ffcc00;margin-bottom:20px}
+.header h1{color:#ffcc00}
+.header p{opacity:0.8;margin-top:5px}
+.mode{display:flex;gap:10px;justify-content:center;margin:20px 0}
+.mode button{padding:12px 25px;border-radius:30px;bord{}er:none;font-weight:bold;cursor:pointer;transition:0.2s}
+.active{background:#ffcc00;color:#001a4d} .inactive{background:#112255;color:white}
+.card{background:#0a2255;border-radius:15px;padding:18px;margin-bottom:15px;border-left:5px solid #ffcc00;display:flex;justify-content:space-between;align-items:center}
+.time{font-weight:bold;color:#ffcc00;font-size:18px}
+.task h3{font-size:16px} .task p{font-size:13px;opacity:0.7;margin-top:3px}
+.tag{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.jamb{background:#00ff88;color:black} .code{background:#ffcc00;color:black} .rest{background:#555;color:white}
+.lock{width:100%;background:linear-gradient(45deg,#ffcc00,#ff8800);color:#001a4d;border:none;padding:18px;border-radius:15px;font-weight:bold;font-size:18px;margin-top:20px;cursor:pointer}
+#focusBox{position:fixed;top:0;left:0;width:100%;height:100%;background:#001a4d;display:none;flex-direction:column;justify-content:center;align-items:center;z-index:100;text-align:center;padding:20px}
+#timer{font-size:80px;color:#ffcc00;font-weight:bold;margin:20px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚡ MIRACLE FOCUS MODE</h1>
+  <p id="date"></p>
+  <p>Distraction = Delayed JAMB & Delayed Money</p>
+</div>
+
+<div class="mode">
+  <button id="schoolDay" class="active" onclick="setMode('school')">School Day</button>
+  <button id="holiday" class="inactive" onclick="setMode('holiday')">Holiday</button>
+</div>
+
+<div id="timetable"></div>
+
+<button class="lock" onclick="startFocus()">🔒 LOCK PHONE & START 50 MIN FOCUS</button>
+
+<div id="focusBox">
+  <h2>FOCUS IN PROGRESS</h2>
+  <div id="timer">50:00</div>
+  <p id="focusTask">JAMB Chemistry - Past Questions</p>
+  <p style="margin-top:20px;opacity:0.7">Don't touch! Your future self is watching</p>
+  <button style="margin-top:30px;padding:12px 25px;border-radius:30px;border:none;background:white;font-weight:bold" onclick="stopFocus()">Give Up?</button>
+</div>
+
+<script>
+const school = [
+  {t:'4:30 - 5:30 PM', title:'Arrive + Rest + Food', desc:'No phone scrolling. Just eat, bath, breathe', tag:'REST', cls:'rest'},
+  {t:'5:30 - 6:20 PM', title:'JAMB Focus 1 (Chemistry)', desc:'50 mins Past Questions - No standing', tag:'JAMB', cls:'jamb'},
+  {t:'6:20 - 6:30 PM', title:'Break - Press Phone', desc:'10 mins to check status, reply', tag:'REST', cls:'rest'},
+  {t:'6:30 - 7:20 PM', title:'JAMB Focus 2 (English)', desc:'English + Comprehension', tag:'JAMB', cls:'jamb'},
+  {t:'7:20 - 7:40 PM', title:'Dinner / Family', desc:'Talk, help at home', tag:'REST', cls:'rest'},
+  {t:'7:40 - 8:30 PM', title:'CODING - Build Project', desc:'Spck Editor - One project only', tag:'CODE', cls:'code'},
+  {t:'8:30 - 8:40 PM', title:'Break', desc:'Quick TikTok / Football news', tag:'REST', cls:'rest'},
+  {t:'8:40 - 9:30 PM', title:'JAMB Focus 3 (Math)', desc:'Maths is night brain food', tag:'JAMB', cls:'jamb'},
+  {t:'9:30 PM', title:'Sleep Early', desc:'Tomorrow you wake 5am fresh', tag:'REST', cls:'rest'},
+];
+
+const holidayData = [
+  {t:'6:00 - 7:00 AM', title:'JAMB Morning Power', desc:'Hardest subject when brain is fresh', tag:'JAMB', cls:'jamb'},
+  {t:'7:00 - 8:00 AM', title:'Chores + Bath', desc:'Clean room = clean mind', tag:'REST', cls:'rest'},
+  {t:'8:00 - 9:30 AM', title:'Deep Coding (1h 30m)', desc:'Build Fulfilled Hand games/sites', tag:'CODE', cls:'code'},
+  {t:'9:30 - 10:00 AM', title:'Break - Out / Gist', desc:'Go out small', tag:'REST', cls:'rest'},
+  {t:'10:00 - 11:00 AM', title:'JAMB Past Questions', desc:'Timed CBT practice', tag:'JAMB', cls:'jamb'},
+  {t:'2:00 - 4:00 PM', title:'Afternoon Code', desc:'Push to GitHub / Vercel', tag:'CODE', cls:'code'},
+];
+
+function render(data){
+  const box=document.getElementById('timetable'); box.innerHTML='';
+  data.forEach(i=>{
+    box.innerHTML+=`
+    <div class="card">
+      <div class="task"><div class="time">${i.t}</div><h3>${i.title}</h3><p>${i.desc}</p></div>
+      <span class="tag ${i.cls}">${i.tag}</span>
+    </div>`;
+  });
+}
+
+function setMode(m){
+  if(m==='school'){document.getElementById('schoolDay').className='active';document.getElementById('holiday').className='inactive';render(school);}
+  else{document.getElementById('holiday').className='active';document.getElementById('schoolDay').className='inactive';render(holidayData);}
+}
+
+render(school);
+document.getElementById('date').textContent=new Date().toDateString() + ' - Enugu, NG';
+
+let interval, sec=3000;
+function startFocus(){
+  document.getElementById('focusBox').style.display='flex';
+  let tasks=["JAMB Chemistry - Atomic Structure","Coding - Fix Football Game Bug","English - Summary Practice"];
+  document.getElementById('focusTask').textContent=tasks[Math.floor(Math.random()*tasks.length)];
+  sec=3000; // 50 mins = 3000 sec
+  interval=setInterval(()=>{
+    sec--; let m=Math.floor(sec/60), s=sec%60;
+    document.getElementById('timer').textContent=`${m}:${s<10?'0'+s:s}`;
+    if(sec<=0){clearInterval(interval);alert("🔥 50 MINS DONE! Go take your 10 min break boss");stopFocus();}
+  },1000);
+}
+function stopFocus(){clearInterval(interval);document.getElementById('focusBox').style.display='none';}
+</script>
+</body>
+</html>
